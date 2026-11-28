@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Deal Signal — Black Friday prices, cross-examined</title>
+<meta name="description" content="A checked log of US Black Friday prices: the offer, the comparison behind each markdown, and the evidence you can open.">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.mjs"></script>
+</head>
+<body>
+<a class="skip-link" href="#ledger-title">Skip to deals</a>
+
+<header class="masthead">
+  <div class="masthead-bar">
+    <a class="brand" href="./" aria-label="Deal Signal home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="brand-name">Deal<em>Signal</em></span>
+    </a>
+    <p class="edition"><strong>Black Friday / Cyber Monday</strong><span>2026 · US edition · USD</span></p>
+    <p class="freshness"><span class="freshness-dot" aria-hidden="true"></span>Prices checked through <time id="last-check" datetime="">—</time></p>
+  </div>
+
+  <div class="masthead-main">
+    <h1><span>Black Friday prices,</span><em>cross-examined.</em></h1>
+    <div class="dek-wrap">
+      <p class="dek">Every offer gets a paper trail: the sale price, the comparison it is measured against, and when we last read it. Filter for the strength of proof you want.</p>
+      <p class="dek-note"><span aria-hidden="true">↳</span> “Low” is reserved for price-history evidence. Other markdowns say exactly what they are.</p>
+    </div>
+  </div>
+
+  <dl class="ticker" aria-label="Tracker summary">
+    <div><dt>Offers tracked</dt><dd id="stat-offers">—</dd></div>
+    <div><dt>Stores</dt><dd id="stat-stores">—</dd></div>
+    <div><dt>Median markdown</dt><dd id="stat-median">—</dd></div>
+    <div><dt>Historical checks</dt><dd id="stat-lows">—</dd></div>
+  </dl>
+</header>
+
+<main>
+  <section class="console" aria-label="Search and filters">
+    <div class="field field--search">
+      <label for="deal-search">Search the tracker</label>
+      <div class="search-box">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="8.4" cy="8.4" r="5.6" fill="none" stroke="currentColor" stroke-width="1.7"></circle><path d="m12.7 12.7 4.1 4.1" fill="none" stroke="currentColor" stroke-width="1.7"></path></svg>
+        <input id="deal-search" type="search" placeholder="Product, model, store…" autocomplete="off" spellcheck="false" aria-describedby="search-hint">
+        <kbd aria-hidden="true">/</kbd>
+      </div>
+      <span id="search-hint" class="sr-only">Search by product, model, store, category, or condition. Press slash to focus this field.</span>
+    </div>
+
+    <div class="field">
+      <label for="category-filter">Category</label>
+      <select id="category-filter"></select>
+    </div>
+
+    <div class="field">
+      <label for="store-filter">Store</label>
+      <select id="store-filter"></select>
+    </div>
+
+    <div class="field">
+      <label for="discount-filter">Markdown</label>
+      <select id="discount-filter">
+        <option value="0">Any markdown</option>
+        <option value="10">10% off or more</option>
+        <option value="20">20% off or more</option>
+        <option value="30">30% off or more</option>
+        <option value="40">40% off or more</option>
+        <option value="50">50% off or more</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="sort-order">Order</label>
+      <select id="sort-order">
+        <option value="signal" selected>Best evidence first</option>
+        <option value="discount">Biggest markdown</option>
+        <option value="price-low">Lowest price</option>
+        <option value="checked">Recently checked</option>
+        <option value="name">Product A–Z</option>
+      </select>
+    </div>
+
+    <button id="reset-filters" type="button">Reset<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.8V6h3.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"></path></svg></button>
+  </section>
+
+  <div class="statusline">
+    <p id="result-count" aria-live="polite">Loading tracker…</p>
+    <p class="status-note"><span class="status-pip" aria-hidden="true"></span><span id="order-note">Strongest proof first · prices USD before tax</span></p>
+  </div>
+
+  <div class="workspace">
+    <aside class="rail" aria-label="Signal guide">
+      <section class="rail-block">
+        <div class="rail-title"><h2>Read the signal</h2><span>4 kinds</span></div>
+        <p class="rail-intro">Only recorded price history can support a “low.” Everything else is labeled.</p>
+        <div id="signal-key"></div>
+      </section>
+
+      <section class="rail-block">
+        <div class="rail-title"><h2>Comparison mix</h2><span id="mix-total">—</span></div>
+        <div id="signal-mix"></div>
+      </section>
+
+      <section class="rail-block rail-block--note">
+        <h2>Before you buy</h2>
+        <p>Prices are USD before tax. Stock, coupons, and checkout conditions can change after the check time — confirm both at the store.</p>
+      </section>
+    </aside>
+
+    <section class="ledger-wrap" aria-labelledby="ledger-title">
+      <div class="ledger-head">
+        <div>
+          <h2 id="ledger-title" tabindex="-1">The ledger</h2>
+          <p>Every offer, its comparison, and the receipt.</p>
+        </div>
+        <p class="ledger-legend"><span class="legend-meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>signal strength · score /99</p>
+      </div>
+
+      <ol id="ledger" class="ledger" aria-label="Checked deals"></ol>
+      <div id="empty-state" class="empty-state" hidden></div>
+    </section>
+  </div>
+</main>
+
+<noscript><p class="noscript">Deal Signal needs JavaScript to filter and open its checked offers.</p></noscript>
+
+<footer class="footer">
+  <p class="footer-brand">Deal<em>Signal</em></p>
+  <p>An independent, static price log. Every figure is the price read at the time shown, with a link to the source. No live price feed, no sponsored placements.</p>
+  <p>Prices in USD before tax. Store and product names belong to their owners; Deal Signal is not affiliated with any retailer.</p>
+</footer>
+
+<dialog id="evidence-dialog" aria-labelledby="evidence-title">
+  <div class="evidence-shell">
+    <div class="evidence-topbar">
+      <p>Deal Signal <span aria-hidden="true">/</span> evidence file</p>
+      <button class="dialog-close" type="button" data-close-dialog aria-label="Close evidence">Close <span aria-hidden="true">×</span></button>
+    </div>
+    <div id="evidence-content"></div>
+  </div>
+</dialog>
+</body>
+</html>
