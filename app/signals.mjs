@@ -221,9 +221,6 @@ export function filterDeals(deals, filters = {}) {
       deal.variant,
       deal.store,
       deal.category,
-      deal.conditions,
-      deal.evidenceNote,
-      KIND_META[deal.referenceKind]?.label,
     ]
       .join(' ')
       .toLowerCase();

@@ -236,6 +236,7 @@ export function renderEvidence(deal, allDeals) {
     <section class="evidence-section">
       <h3>Independent note</h3>
       <p class="evidence-note">${esc(deal.evidenceNote)}</p>
+      ${deal.secondaryUrl && deal.secondaryNote ? `<p class="evidence-note">${esc(deal.secondaryNote)}</p>${sourceDoc(deal.secondaryUrl, 'Read the supporting listing at', '')}` : ''}
     </section>
 
     ${siblingMarkup(deal, siblings)}
@@ -255,8 +256,8 @@ export function renderEmpty(filters, total) {
   const described = bits.length ? bits.join(' ') : 'these filters';
   return `<div class="empty-inner">
       <p class="empty-kicker">No signal found</p>
-      <h3>Nothing in the tracker matches ${esc(described)}.</h3>
-      <p>All ${total} checked ${total === 1 ? 'offer is' : 'offers are'} still here. Widen the markdown floor or clear one filter at a time.</p>
+      <h3>No deals match ${esc(described)}.</h3>
+      <p>Try a lower discount threshold or clear one filter at a time. All ${total} checked ${total === 1 ? 'offer is' : 'offers are'} still here.</p>
       <button class="reset-strong" type="button" data-reset-filters>Clear all filters</button>
     </div>`;
 }
