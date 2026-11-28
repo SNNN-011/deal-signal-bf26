@@ -1,0 +1,4 @@
+/out/
+/.superpowers/
+/.worktrees/
+*.tar.gz
