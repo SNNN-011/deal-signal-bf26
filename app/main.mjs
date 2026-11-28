@@ -2,6 +2,7 @@
 // dialog for every listing. The catalog is a sibling module; no data lives here.
 
 import { deals } from './deals.mjs';
+import { historySummary } from './history.mjs';
 import {
   filterDeals,
   sortDeals,
@@ -66,7 +67,7 @@ function paintChrome() {
   byId('stat-offers').textContent = summary.count;
   byId('stat-stores').textContent = summary.stores;
   byId('stat-median').textContent = summary.median === null ? '—' : `${summary.median}%`;
-  byId('stat-lows').textContent = summary.lows;
+  byId('stat-lows').textContent = historySummary(deals).records;
 
   const lastCheck = byId('last-check');
   if (summary.lastCheck) {

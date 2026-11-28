@@ -9,6 +9,7 @@ import {
   referenceShort,
   asOfText,
 } from './signals.mjs';
+import { historyRead, usd, dateLabel } from './history.mjs';
 
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
@@ -69,6 +70,7 @@ function storeLink(deal, className) {
 
 export function renderDealRow(deal, allDeals) {
   const read = assessDeal(deal);
+  const history = historyRead(deal);
   const href = safeUrl(deal.priceEvidenceUrl);
   const siblingCount = allDeals.filter((other) => {
     if (other.id === deal.id) return false;
@@ -96,6 +98,10 @@ export function renderDealRow(deal, allDeals) {
         <span class="sep" aria-hidden="true">·</span>
         <span class="checked">checked <time datetime="${esc(deal.checkedAt)}">${esc(formatChecked(deal.checkedAt))}</time></span>
       </p>
+      ${history ? `<p class="deal-history deal-history--${history.position}">
+        <span class="history-dot" aria-hidden="true"></span>${esc(history.headline)}
+        <span class="history-count">${history.count} dated ${history.count === 1 ? 'record' : 'records'}</span>
+      </p>` : ''}
     </div>
     <div class="deal-price">
       <p class="price-line"><span class="price-now">${money(deal.priceCents)}</span>${off}</p>
@@ -173,8 +179,30 @@ function siblingMarkup(deal, siblings) {
   </section>`;
 }
 
+function historyMarkup(history) {
+  if (!history) return '';
+  const rows = [...history.records].reverse().map((record) => {
+    const href = safeUrl(record.sourceUrl);
+    return `<li>
+      <span class="history-date">${esc(dateLabel(record.date))}</span>
+      <span class="history-price">${esc(usd(record.priceCents))}</span>
+      <span class="history-merchant">${esc(record.merchant)}</span>
+      <span class="history-variant">${esc(record.variantNote)}</span>
+      ${href ? `<a class="history-source" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(record.sourceName)}<span aria-hidden="true"> ↗</span></a>` : `<span class="history-source">${esc(record.sourceName)}</span>`}
+    </li>`;
+  }).join('');
+
+  return `<section class="evidence-section history-section">
+    <h3>Dated price record <span class="history-tally">${history.count} independent ${history.count === 1 ? 'observation' : 'observations'}</span></h3>
+    <p class="history-verdict history-verdict--${history.position}">${esc(history.headline)}</p>
+    <ul class="history-list">${rows}</ul>
+    <p class="micro-note">Published prices at a named merchant on a named day, for the variant each names${history.sameStore ? ' — this store’s own earlier price included' : ''}. A handful of dated observations, not a continuous price index.</p>
+  </section>`;
+}
+
 export function renderEvidence(deal, allDeals) {
   const read = assessDeal(deal);
+  const history = historyRead(deal);
   const siblings = allDeals.filter((other) => {
     if (other.id === deal.id) return false;
     return `${other.name} ${other.variant}`.trim().toLowerCase() === `${deal.name} ${deal.variant}`.trim().toLowerCase();
@@ -238,6 +266,8 @@ export function renderEvidence(deal, allDeals) {
       <p class="evidence-note">${esc(deal.evidenceNote)}</p>
       ${deal.secondaryUrl && deal.secondaryNote ? `<p class="evidence-note">${esc(deal.secondaryNote)}</p>${sourceDoc(deal.secondaryUrl, 'Read the supporting listing at', '')}` : ''}
     </section>
+
+    ${historyMarkup(history)}
 
     ${siblingMarkup(deal, siblings)}
 

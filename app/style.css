@@ -1642,6 +1642,98 @@ main,
   max-width: 68ch;
 }
 
+.deal-history {
+  margin: 6px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 7px;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+.deal-history .history-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+  flex: 0 0 auto;
+  align-self: center;
+}
+.deal-history--equal .history-dot { background: var(--amber); }
+.deal-history--above .history-dot { background: var(--coral); }
+.deal-history--above { color: var(--coral); }
+.deal-history .history-count {
+  font-family: var(--mono);
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 1px 4px;
+}
+.history-section h3 .history-tally {
+  margin-left: 6px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 2px 5px;
+}
+.history-verdict {
+  margin: 8px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--teal-deep);
+}
+.history-verdict--above { color: var(--coral); }
+.history-verdict--equal { color: var(--amber); }
+.history-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.history-list li {
+  display: grid;
+  grid-template-columns: 104px 74px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: baseline;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+}
+.history-date {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+}
+.history-price {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.history-merchant { font-weight: 600; }
+.history-variant { color: var(--muted); }
+.history-source {
+  font-family: var(--mono);
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+@media (max-width: 620px) {
+  .history-list li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 10px;
+  }
+  .history-date { grid-column: 1; }
+  .history-price { grid-column: 2; text-align: right; }
+  .history-merchant, .history-variant { grid-column: 1; }
+  .history-source { grid-column: 1 / -1; }
+}
 .sibling-list {
   list-style: none;
   margin: 7px 0 0;
